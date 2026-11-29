@@ -157,7 +157,7 @@ $('adminLoginBtn').addEventListener('click', async () => {
   });
 
   if (error) {
-    adminLoginMsg.textContent = 'ای میل یا پاس ورڈ درست نہیں۔';
+    adminLoginMsg.textContent = 'Login Error: ' + error.message;
     return;
   }
 
