@@ -32,6 +32,7 @@
 <input id="adminPassword" type="password" dir="ltr" autocomplete="current-password" placeholder="اپنا پاس ورڈ درج کریں">
 <button type="button" id="toggleAdminPassword">👁️ پاس ورڈ دکھائیں</button>اپنا پاس ورڈ درج کریں">
 <button class="btn gold" id="adminLoginBtn">لاگ اِن کریں</button>
+  <button type="button" id="forgotAdminPassword">پاس ورڈ بھول گئے؟</button>
 <p id="adminLoginMsg" class="small"></p>
 </div><div class="card" id="adminToolsCard"><h2>🔐 انتظامیہ — نیا منصوبہ شائع کریں</h2><label>منصوبے کا نام</label><input id="pt"><label>منصوبے کی تفصیل</label><textarea id="pd"></textarea><label>مالی ہدف (روپے)</label><input id="pg" type="number" min="1"><label>ووٹنگ کی آخری تاریخ اور وقت</label><input id="pe" type="datetime-local"><button class="btn gold" id="publish">منصوبہ شائع کریں</button><button class="btn danger" id="remove">منصوبہ ختم کریں</button><p class="small">تنبیہ: یہ بنیادی نمونہ ہے۔ انتظامیہ کا حقیقی محفوظ لاگ اِن اور مشترکہ آن لائن ڈیٹابیس اس فائل میں شامل نہیں۔</p></div></section>
 <section id="reports" class="page"><div class="card"><h2>📊 مالیاتی رپورٹ</h2><div id="report"></div><button class="btn gold" id="print">رپورٹ پرنٹ کریں</button><button class="btn soft" id="backup">بیک اَپ فائل بنائیں</button><label>بیک اَپ بحال کریں</label><input type="file" id="restore" accept="application/json"></div></section></main><footer>چوہدری عمران شہید ویلفیئر سوسائٹی — جلو موڑ<br>انسانیت کی خدمت اولین عبادت</footer>
@@ -174,5 +175,24 @@ sb.auth.getSession().then(({ data }) => {
 
   $('toggleAdminPassword').textContent =
     show ? '🙈 پاس ورڈ چھپائیں' : '👁️ پاس ورڈ دکھائیں';
+});$('forgotAdminPassword').addEventListener('click', async () => {
+  const email = $('adminEmail').value.trim();
+
+  if (!email) {
+    adminLoginMsg.textContent = 'پہلے اپنی ای میل درج کریں۔';
+    return;
+  }
+
+  adminLoginMsg.textContent = 'ریکوری ای میل بھیجی جا رہی ہے...';
+
+  const { error } = await sb.auth.resetPasswordForEmail(email, {
+    redirectTo: 'https://chaudhryimranwelfer.github.io/chaudhry-imran-welfare-app/'
+  });
+
+  if (error) {
+    adminLoginMsg.textContent = 'Recovery Error: ' + error.message;
+  } else {
+    adminLoginMsg.textContent = 'ریکوری ای میل بھیج دی گئی ہے۔ اپنا ای میل چیک کریں۔';
+  }
 });render();
 </script></body></html>
