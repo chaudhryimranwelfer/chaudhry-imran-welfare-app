@@ -42,7 +42,8 @@
   <input id="confirmAdminPassword" type="password" dir="ltr" placeholder="پاس ورڈ دوبارہ درج کریں">
   <button type="button" class="btn gold" id="saveNewAdminPassword">نیا پاس ورڈ محفوظ کریں</button>
   <p id="passwordResetMsg" class="small"></p>
-</div></div><div class="card" id="adminToolsCard"><h2>🔐 انتظامیہ — نیا منصوبہ شائع کریں</h2><label>منصوبے کا نام</label><input id="pt"><label>منصوبے کی تفصیل</label><textarea id="pd"></textarea><label>مالی ہدف (روپے)</label><input id="pg" type="number" min="1"><label>ووٹنگ کی آخری تاریخ اور وقت</label><input id="pe" type="datetime-local"><button class="btn gold" id="publish">منصوبہ شائع کریں</button><button class="btn danger" id="remove">منصوبہ ختم کریں</button><p class="small">تنبیہ: یہ بنیادی نمونہ ہے۔ انتظامیہ کا حقیقی محفوظ لاگ اِن اور مشترکہ آن لائن ڈیٹابیس اس فائل میں شامل نہیں۔</p></div></section>
+</div></div><div class="card" id="adminToolsCard"><h2>🔐 انتظامیہ — نیا منصوبہ شائع کریں</h2>
+ <button type="button" class="btn danger" id="adminLogoutBtn">لاگ آؤٹ کریں</button><label>منصوبے کا نام</label><input id="pt"><label>منصوبے کی تفصیل</label><textarea id="pd"></textarea><label>مالی ہدف (روپے)</label><input id="pg" type="number" min="1"><label>ووٹنگ کی آخری تاریخ اور وقت</label><input id="pe" type="datetime-local"><button class="btn gold" id="publish">منصوبہ شائع کریں</button><button class="btn danger" id="remove">منصوبہ ختم کریں</button><p class="small">تنبیہ: یہ بنیادی نمونہ ہے۔ انتظامیہ کا حقیقی محفوظ لاگ اِن اور مشترکہ آن لائن ڈیٹابیس اس فائل میں شامل نہیں۔</p></div></section>
 <section id="reports" class="page"><div class="card"><h2>📊 مالیاتی رپورٹ</h2><div id="report"></div><button class="btn gold" id="print">رپورٹ پرنٹ کریں</button><button class="btn soft" id="backup">بیک اَپ فائل بنائیں</button><label>بیک اَپ بحال کریں</label><input type="file" id="restore" accept="application/json"></div></section></main><footer>چوہدری عمران شہید ویلفیئر سوسائٹی — جلو موڑ<br>انسانیت کی خدمت اولین عبادت</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 'use strict';const K={d:'ciws_donations',e:'ciws_expenses',m:'ciws_members',h:'ciws_help',p:'ciws_project',v:'ciws_votes'};const $=id=>document.getElementById(id);const today=()=>new Date().toISOString().slice(0,10);$('dd').value=today();$('ed').value=today();const read=(k,f=[])=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));const money=n=>Number(n||0).toLocaleString('en-US')+' روپے';const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function totals(){let d=read(K.d),e=read(K.e);let a=d.reduce((s,x)=>s+ +x.amount,0),b=e.reduce((s,x)=>s+ +x.amount,0);return{a,b,bal:a-b,donors:new Set(d.map(x=>x.name.trim().toLowerCase())).size}}function page(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));scrollTo({top:0,behavior:'smooth'})}$('nav').addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(b)page(b.dataset.page)});
@@ -252,6 +253,22 @@ $('confirmAdminPassword').value = '';
 await sb.auth.signOut();
 adminLoginMsg.textContent = 'نیا پاس ورڈ محفوظ ہو گیا ہے۔ اب نئے پاس ورڈ سے لاگ اِن کریں۔'; 
   }
+});
+$('adminLogoutBtn').addEventListener('click', async () => {
+  const { error } = await sb.auth.signOut();
+
+  if (error) {
+    adminLoginMsg.textContent = 'Logout Error: ' + error.message;
+    return;
+  }
+
+  passwordRecoveryMode = false;
+  adminToolsCard.style.display = 'none';
+  adminLoginCard.style.display = 'block';
+  $('passwordResetBox').style.display = 'none';
+  $('adminEmail').value = '';
+  $('adminPassword').value = '';
+  adminLoginMsg.textContent = 'آپ کامیابی سے لاگ آؤٹ ہو گئے ہیں۔';
 });
  render();
 </script></body></html>
