@@ -34,7 +34,15 @@
 <button class="btn gold" id="adminLoginBtn">لاگ اِن کریں</button>
   <button type="button" id="forgotAdminPassword">پاس ورڈ بھول گئے؟</button>
 <p id="adminLoginMsg" class="small"></p>
-</div><div class="card" id="adminToolsCard"><h2>🔐 انتظامیہ — نیا منصوبہ شائع کریں</h2><label>منصوبے کا نام</label><input id="pt"><label>منصوبے کی تفصیل</label><textarea id="pd"></textarea><label>مالی ہدف (روپے)</label><input id="pg" type="number" min="1"><label>ووٹنگ کی آخری تاریخ اور وقت</label><input id="pe" type="datetime-local"><button class="btn gold" id="publish">منصوبہ شائع کریں</button><button class="btn danger" id="remove">منصوبہ ختم کریں</button><p class="small">تنبیہ: یہ بنیادی نمونہ ہے۔ انتظامیہ کا حقیقی محفوظ لاگ اِن اور مشترکہ آن لائن ڈیٹابیس اس فائل میں شامل نہیں۔</p></div></section>
+<div id="passwordResetBox" style="display:none;">
+  <h3>نیا پاس ورڈ بنائیں</h3>
+  <label>نیا پاس ورڈ</label>
+  <input id="newAdminPassword" type="password" dir="ltr" placeholder="نیا پاس ورڈ درج کریں">
+  <label>پاس ورڈ دوبارہ درج کریں</label>
+  <input id="confirmAdminPassword" type="password" dir="ltr" placeholder="پاس ورڈ دوبارہ درج کریں">
+  <button type="button" class="btn gold" id="saveNewAdminPassword">نیا پاس ورڈ محفوظ کریں</button>
+  <p id="passwordResetMsg" class="small"></p>
+</div></div><div class="card" id="adminToolsCard"><h2>🔐 انتظامیہ — نیا منصوبہ شائع کریں</h2><label>منصوبے کا نام</label><input id="pt"><label>منصوبے کی تفصیل</label><textarea id="pd"></textarea><label>مالی ہدف (روپے)</label><input id="pg" type="number" min="1"><label>ووٹنگ کی آخری تاریخ اور وقت</label><input id="pe" type="datetime-local"><button class="btn gold" id="publish">منصوبہ شائع کریں</button><button class="btn danger" id="remove">منصوبہ ختم کریں</button><p class="small">تنبیہ: یہ بنیادی نمونہ ہے۔ انتظامیہ کا حقیقی محفوظ لاگ اِن اور مشترکہ آن لائن ڈیٹابیس اس فائل میں شامل نہیں۔</p></div></section>
 <section id="reports" class="page"><div class="card"><h2>📊 مالیاتی رپورٹ</h2><div id="report"></div><button class="btn gold" id="print">رپورٹ پرنٹ کریں</button><button class="btn soft" id="backup">بیک اَپ فائل بنائیں</button><label>بیک اَپ بحال کریں</label><input type="file" id="restore" accept="application/json"></div></section></main><footer>چوہدری عمران شہید ویلفیئر سوسائٹی — جلو موڑ<br>انسانیت کی خدمت اولین عبادت</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 'use strict';const K={d:'ciws_donations',e:'ciws_expenses',m:'ciws_members',h:'ciws_help',p:'ciws_project',v:'ciws_votes'};const $=id=>document.getElementById(id);const today=()=>new Date().toISOString().slice(0,10);$('dd').value=today();$('ed').value=today();const read=(k,f=[])=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));const money=n=>Number(n||0).toLocaleString('en-US')+' روپے';const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function totals(){let d=read(K.d),e=read(K.e);let a=d.reduce((s,x)=>s+ +x.amount,0),b=e.reduce((s,x)=>s+ +x.amount,0);return{a,b,bal:a-b,donors:new Set(d.map(x=>x.name.trim().toLowerCase())).size}}function page(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));scrollTo({top:0,behavior:'smooth'})}$('nav').addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(b)page(b.dataset.page)});
@@ -122,7 +130,8 @@ const adminLoginMsg = $('adminLoginMsg');
 
 if (adminToolsCard) adminToolsCard.style.display = 'none';
 
-async function verifyAdmin(user) {
+let passwordRecoveryMode = false;
+ async function verifyAdmin(user) {
   const { data, error } = await sb
     .from('admin_users')
     .select('role')
@@ -136,7 +145,12 @@ async function verifyAdmin(user) {
     await sb.auth.signOut();
     return;
   }
-
+if (passwordRecoveryMode) {
+  adminToolsCard.style.display = 'none';
+  adminLoginCard.style.display = 'block';
+  $('passwordResetBox').style.display = 'block';
+  return;
+}
   adminLoginCard.style.display = 'none';
   adminToolsCard.style.display = 'block';
 }
@@ -194,5 +208,50 @@ sb.auth.getSession().then(({ data }) => {
   } else {
     adminLoginMsg.textContent = 'ریکوری ای میل بھیج دی گئی ہے۔ اپنا ای میل چیک کریں۔';
   }
-});render();
+});
+ 
+
+sb.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY' && session) {
+    passwordRecoveryMode = true;
+    adminToolsCard.style.display = 'none';
+    adminLoginCard.style.display = 'block';
+    $('passwordResetBox').style.display = 'block';
+    adminLoginMsg.textContent = 'اب آپ نیا پاس ورڈ بنا سکتے ہیں۔';
+  }
+});
+
+$('saveNewAdminPassword').addEventListener('click', async () => {
+  const password = $('newAdminPassword').value;
+  const confirm = $('confirmAdminPassword').value;
+  const msg = $('passwordResetMsg');
+
+  if (password.length < 8) {
+    msg.textContent = 'پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے۔';
+    return;
+  }
+
+  if (password !== confirm) {
+    msg.textContent = 'دونوں پاس ورڈ ایک جیسے نہیں ہیں۔';
+    return;
+  }
+
+  msg.textContent = 'نیا پاس ورڈ محفوظ ہو رہا ہے...';
+
+  const { error } = await sb.auth.updateUser({ password });
+
+  if (error) {
+    msg.textContent = 'Error: ' + error.message;
+  } else {
+    msg.textContent = 'نیا پاس ورڈ کامیابی سے محفوظ ہو گیا ہے۔';
+  passwordRecoveryMode = false;
+$('passwordResetBox').style.display = 'none';
+$('adminPassword').value = '';
+$('newAdminPassword').value = '';
+$('confirmAdminPassword').value = '';
+await sb.auth.signOut();
+adminLoginMsg.textContent = 'نیا پاس ورڈ محفوظ ہو گیا ہے۔ اب نئے پاس ورڈ سے لاگ اِن کریں۔'; 
+  }
+});
+ render();
 </script></body></html>
