@@ -23,9 +23,18 @@
 <section id="expenses" class="page"><div class="card"><h2>🧾 نیا خرچ درج کریں</h2><label>خرچ کی مد</label><input id="en"><label>رقم (روپے)</label><input id="ea" type="number" min="1"><label>تاریخ</label><input id="ed" type="date"><label>تفصیل</label><input id="ep"><button class="btn gold" id="addE">خرچ محفوظ کریں</button></div><div class="card"><h3>اخراجات کی فہرست</h3><div id="expenseList"></div></div></section>
 <section id="members" class="page"><div class="card"><h2>👥 مستقل ممبران</h2><label>ممبر کا نام</label><input id="mn"><label>موبائل نمبر</label><input id="mp"><label>ماہانہ تعاون (روپے)</label><input id="ma" type="number" min="0"><button class="btn gold" id="addM">ممبر محفوظ کریں</button></div><div class="card"><h3>ممبران کی فہرست</h3><div id="memberList"></div></div></section>
 <section id="help" class="page"><div class="card"><h2>🤝 مستحق افراد</h2><label>درخواست گزار کا نام</label><input id="hn"><label>موبائل نمبر</label><input id="hp"><label>مدد کی نوعیت</label><select id="ht"><option>راشن</option><option>علاج</option><option>تعلیم</option><option>مالی امداد</option><option>دیگر</option></select><label>ضرورت کی تفصیل</label><textarea id="hd"></textarea><button class="btn gold" id="addH">ریکارڈ محفوظ کریں</button></div><div class="card"><h3>درخواستوں کی فہرست</h3><div id="helpList"></div></div></section>
-<section id="admin" class="page"><div class="card"><h2>🔐 انتظامیہ — نیا منصوبہ شائع کریں</h2><label>منصوبے کا نام</label><input id="pt"><label>منصوبے کی تفصیل</label><textarea id="pd"></textarea><label>مالی ہدف (روپے)</label><input id="pg" type="number" min="1"><label>ووٹنگ کی آخری تاریخ اور وقت</label><input id="pe" type="datetime-local"><button class="btn gold" id="publish">منصوبہ شائع کریں</button><button class="btn danger" id="remove">منصوبہ ختم کریں</button><p class="small">تنبیہ: یہ بنیادی نمونہ ہے۔ انتظامیہ کا حقیقی محفوظ لاگ اِن اور مشترکہ آن لائن ڈیٹابیس اس فائل میں شامل نہیں۔</p></div></section>
+<section id="admin" class="page">
+ <div class="card" id="adminLoginCard">
+<h2>🔐 انتظامیہ لاگ اِن</h2>
+<label>ای میل</label>
+<input id="adminEmail" type="email" autocomplete="username" placeholder="اپنا ای میل درج کریں">
+<label>پاس ورڈ</label>
+<input id="adminPassword" type="password" autocomplete="current-password" placeholder="اپنا پاس ورڈ درج کریں">
+<button class="btn gold" id="adminLoginBtn">لاگ اِن کریں</button>
+<p id="adminLoginMsg" class="small"></p>
+</div><div class="card" id="adminToolsCard"><h2>🔐 انتظامیہ — نیا منصوبہ شائع کریں</h2><label>منصوبے کا نام</label><input id="pt"><label>منصوبے کی تفصیل</label><textarea id="pd"></textarea><label>مالی ہدف (روپے)</label><input id="pg" type="number" min="1"><label>ووٹنگ کی آخری تاریخ اور وقت</label><input id="pe" type="datetime-local"><button class="btn gold" id="publish">منصوبہ شائع کریں</button><button class="btn danger" id="remove">منصوبہ ختم کریں</button><p class="small">تنبیہ: یہ بنیادی نمونہ ہے۔ انتظامیہ کا حقیقی محفوظ لاگ اِن اور مشترکہ آن لائن ڈیٹابیس اس فائل میں شامل نہیں۔</p></div></section>
 <section id="reports" class="page"><div class="card"><h2>📊 مالیاتی رپورٹ</h2><div id="report"></div><button class="btn gold" id="print">رپورٹ پرنٹ کریں</button><button class="btn soft" id="backup">بیک اَپ فائل بنائیں</button><label>بیک اَپ بحال کریں</label><input type="file" id="restore" accept="application/json"></div></section></main><footer>چوہدری عمران شہید ویلفیئر سوسائٹی — جلو موڑ<br>انسانیت کی خدمت اولین عبادت</footer>
-<script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 'use strict';const K={d:'ciws_donations',e:'ciws_expenses',m:'ciws_members',h:'ciws_help',p:'ciws_project',v:'ciws_votes'};const $=id=>document.getElementById(id);const today=()=>new Date().toISOString().slice(0,10);$('dd').value=today();$('ed').value=today();const read=(k,f=[])=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));const money=n=>Number(n||0).toLocaleString('en-US')+' روپے';const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function totals(){let d=read(K.d),e=read(K.e);let a=d.reduce((s,x)=>s+ +x.amount,0),b=e.reduce((s,x)=>s+ +x.amount,0);return{a,b,bal:a-b,donors:new Set(d.map(x=>x.name.trim().toLowerCase())).size}}function page(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));scrollTo({top:0,behavior:'smooth'})}$('nav').addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(b)page(b.dataset.page)});
 function renderList(id,arr,key,fields){
  $(id).innerHTML=arr.length
@@ -100,5 +109,61 @@ function vote(c){let p=read(K.p,null),v=read(K.v,{});if(!p||Date.now()>=new Date
 document.addEventListener('click',e=>{let b=e.target.closest('[data-del]');if(!b)return;if(!confirm('یہ ریکارڈ حذف کریں؟'))return;let a=read(b.dataset.del);a.splice(+b.dataset.i,1);save(b.dataset.del,a);render()});function add(key,vals,fn){let obj=fn(vals);if(!obj)return;let a=read(key);a.push(obj);save(key,a);render();alert('ریکارڈ محفوظ ہوگیا۔')}const val=id=>$(id).value.trim();$('addD').onclick=()=>add(K.d,['dn','da','dd','dp'],v=>{let amount=+val('da');if(!val('dn')||amount<=0){alert('نام اور درست رقم درج کریں۔');return null}return{name:val('dn'),amount,date:val('dd')||today(),detail:val('dp')}});$('addE').onclick=()=>add(K.e,['en','ea','ed','ep'],v=>{let amount=+val('ea');if(!val('en')||amount<=0||amount>totals().bal){alert('خرچ کی مد اور درست رقم درج کریں؛ باقی فنڈ سے زیادہ خرچ درج نہیں ہوسکتا۔');return null}return{name:val('en'),amount,date:val('ed')||today(),detail:val('ep')}});$('addM').onclick=()=>add(K.m,[],()=>{if(!val('mn')){alert('ممبر کا نام درج کریں۔');return null}return{name:val('mn'),phone:val('mp'),monthly:+val('ma')||0}});$('addH').onclick=()=>add(K.h,[],()=>{if(!val('hn')){alert('درخواست گزار کا نام درج کریں۔');return null}return{name:val('hn'),phone:val('hp'),type:$('ht').value,detail:val('hd')}});
 $('publish').onclick=()=>{let title=val('pt'),description=val('pd'),goal=+$('pg').value,deadline=$('pe').value;if(!title||!description||goal<=0||!deadline||new Date(deadline)<=new Date()){alert('منصوبے کا نام، تفصیل، ہدف اور مستقبل کی آخری تاریخ درج کریں۔');return}save(K.p,{id:String(Date.now()),title,description,goal,deadline,like:0,dislike:0});save(K.v,{});render();page('home');alert('منصوبہ شائع ہوگیا۔')};$('remove').onclick=()=>{if(confirm('موجودہ منصوبہ اور ووٹ ختم کریں؟')){localStorage.removeItem(K.p);localStorage.removeItem(K.v);render()}};function backup(){let data={};Object.entries(K).forEach(([a,k])=>data[a]=read(k,a==='p'?null:[]));let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='welfare-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}$('backup').onclick=backup;$('restore').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());Object.entries(K).forEach(([a,k])=>{if(a==='p'){if(d[a])save(k,d[a]);else localStorage.removeItem(k)}else save(k,d[a]||[])});render();alert('بیک اَپ بحال ہوگیا۔')}catch{alert('فائل درست نہیں۔')}e.target.value=''};$('print').onclick=()=>print();
 document.querySelector('main.wrap').prepend(document.getElementById('nav'));
-render();
+const sb = window.supabase.createClient(
+  'https://tdfvjbkwfqoynizxqxdz.supabase.co',
+  'sb_publishable_s3pRJpDC1PZoJ5zRyFFC8g_M30Q-aHM'
+);
+
+const adminToolsCard = $('adminToolsCard');
+const adminLoginCard = $('adminLoginCard');
+const adminLoginMsg = $('adminLoginMsg');
+
+if (adminToolsCard) adminToolsCard.style.display = 'none';
+
+async function verifyAdmin(user) {
+  const { data, error } = await sb
+    .from('admin_users')
+    .select('role')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  const role = String(data?.role || '').toLowerCase();
+
+  if (error || !data || !['super_admin', 'super admin'].includes(role)) {
+    adminLoginMsg.textContent = 'آپ کو انتظامیہ کی اجازت حاصل نہیں ہے۔';
+    await sb.auth.signOut();
+    return;
+  }
+
+  adminLoginCard.style.display = 'none';
+  adminToolsCard.style.display = 'block';
+}
+
+$('adminLoginBtn').addEventListener('click', async () => {
+  adminLoginMsg.textContent = 'لاگ اِن ہو رہا ہے...';
+
+  const email = $('adminEmail').value.trim();
+  const password = $('adminPassword').value;
+
+  if (!email || !password) {
+    adminLoginMsg.textContent = 'ای میل اور پاس ورڈ درج کریں۔';
+    return;
+  }
+
+  const { data, error } = await sb.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    adminLoginMsg.textContent = 'ای میل یا پاس ورڈ درست نہیں۔';
+    return;
+  }
+
+  await verifyAdmin(data.user);
+});
+
+sb.auth.getSession().then(({ data }) => {
+  if (data.session) verifyAdmin(data.session.user);
+});render();
 </script></body></html>
