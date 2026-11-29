@@ -29,7 +29,8 @@
 <label>ای میل</label>
 <input id="adminEmail" type="email" autocomplete="username" placeholder="اپنا ای میل درج کریں">
 <label>پاس ورڈ</label>
-<input id="adminPassword" type="password" autocomplete="current-password" placeholder="اپنا پاس ورڈ درج کریں">
+<input <input id="adminPassword" type="password" autocomplete="current-password" placeholder="اپنا پاس ورڈ درج کریں">
+<button type="button" id="toggleAdminPassword">👁️ پاس ورڈ دکھائیں</button>اپنا پاس ورڈ درج کریں">
 <button class="btn gold" id="adminLoginBtn">لاگ اِن کریں</button>
 <p id="adminLoginMsg" class="small"></p>
 </div><div class="card" id="adminToolsCard"><h2>🔐 انتظامیہ — نیا منصوبہ شائع کریں</h2><label>منصوبے کا نام</label><input id="pt"><label>منصوبے کی تفصیل</label><textarea id="pd"></textarea><label>مالی ہدف (روپے)</label><input id="pg" type="number" min="1"><label>ووٹنگ کی آخری تاریخ اور وقت</label><input id="pe" type="datetime-local"><button class="btn gold" id="publish">منصوبہ شائع کریں</button><button class="btn danger" id="remove">منصوبہ ختم کریں</button><p class="small">تنبیہ: یہ بنیادی نمونہ ہے۔ انتظامیہ کا حقیقی محفوظ لاگ اِن اور مشترکہ آن لائن ڈیٹابیس اس فائل میں شامل نہیں۔</p></div></section>
@@ -165,5 +166,13 @@ $('adminLoginBtn').addEventListener('click', async () => {
 
 sb.auth.getSession().then(({ data }) => {
   if (data.session) verifyAdmin(data.session.user);
+});$('toggleAdminPassword').addEventListener('click', () => {
+  const field = $('adminPassword');
+  const show = field.type === 'password';
+
+  field.type = show ? 'text' : 'password';
+
+  $('toggleAdminPassword').textContent =
+    show ? '🙈 پاس ورڈ چھپائیں' : '👁️ پاس ورڈ دکھائیں';
 });render();
 </script></body></html>
