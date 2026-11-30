@@ -94,7 +94,46 @@ async function render(){
    p=null;
   }
  }
+const localDonations=read(K.d,[]);
+ const {data: onlineDonations,error: donationsError}=await sb
+  .from('donations')
+  .select('id,name,amount,donation_date,detail')
+  .order('donation_date',{ascending:false});
 
+ if(!donationsError && onlineDonations){
+  for(const old of localDonations.filter(x=>!x.id)){
+   const exists=onlineDonations.some(x=>
+    x.name===old.name &&
+    Number(x.amount)===Number(old.amount) &&
+    x.donation_date===(old.date||today()) &&
+    (x.detail||'')===(old.detail||'')
+   );
+
+   if(!exists){
+    const {data: added,error: addError}=await sb
+     .from('donations')
+     .insert({
+      name:old.name,
+      amount:Number(old.amount),
+      donation_date:old.date||today(),
+      detail:old.detail||'',
+      created_by:(await sb.auth.getUser()).data.user?.id
+     })
+     .select()
+     .single();
+
+    if(!addError && added) onlineDonations.push(added);
+   }
+  }
+
+  save(K.d,onlineDonations.map(x=>({
+   id:x.id,
+   name:x.name,
+   amount:Number(x.amount),
+   date:x.donation_date,
+   detail:x.detail||''
+  })));
+ }
  let t=totals();
 
  $('sumIn').textContent=money(t.a);
@@ -191,7 +230,53 @@ async function vote(c) {
   await render();
   alert('آپ کا ووٹ کامیابی سے محفوظ ہوگیا۔');
 }
-document.addEventListener('click',e=>{let b=e.target.closest('[data-del]');if(!b)return;if(!confirm('یہ ریکارڈ حذف کریں؟'))return;let a=read(b.dataset.del);a.splice(+b.dataset.i,1);save(b.dataset.del,a);render()});function add(key,vals,fn){let obj=fn(vals);if(!obj)return;let a=read(key);a.push(obj);save(key,a);render();alert('ریکارڈ محفوظ ہوگیا۔')}const val=id=>$(id).value.trim();$('addD').onclick=()=>add(K.d,['dn','da','dd','dp'],v=>{let amount=+val('da');if(!val('dn')||amount<=0){alert('نام اور درست رقم درج کریں۔');return null}return{name:val('dn'),amount,date:val('dd')||today(),detail:val('dp')}});$('addE').onclick=()=>add(K.e,['en','ea','ed','ep'],v=>{let amount=+val('ea');if(!val('en')||amount<=0||amount>totals().bal){alert('خرچ کی مد اور درست رقم درج کریں؛ باقی فنڈ سے زیادہ خرچ درج نہیں ہوسکتا۔');return null}return{name:val('en'),amount,date:val('ed')||today(),detail:val('ep')}});$('addM').onclick=()=>add(K.m,[],()=>{if(!val('mn')){alert('ممبر کا نام درج کریں۔');return null}return{name:val('mn'),phone:val('mp'),monthly:+val('ma')||0}});$('addH').onclick=()=>add(K.h,[],()=>{if(!val('hn')){alert('درخواست گزار کا نام درج کریں۔');return null}return{name:val('hn'),phone:val('hp'),type:$('ht').value,detail:val('hd')}});
+document.addEventListener('click',e=>{let b=e.target.closest('[data-del]');if(!b)return;if(!confirm('یہ ریکارڈ حذف کریں؟'))return;let a=read(b.dataset.del);a.splice(+b.dataset.i,1);save(b.dataset.del,a);render()});function add(key,vals,fn){let obj=fn(vals);if(!obj)return;let a=read(key);a.push(obj);save(key,a);render();alert('ریکارڈ محفوظ ہوگیا۔')}const val=id=>$(id).value.trim();$('addD').onclick = async () => {
+  const name = val('dn');
+  const amount = Number(val('da'));
+  const donation_date = val('dd') || today();
+  const detail = val('dp');
+
+  if (!name || amount <= 0) {
+    alert('نام اور درست رقم درج کریں۔');
+    return;
+  }
+
+  const { data: authData, error: authError } = await sb.auth.getUser();
+  if (authError || !authData.user) {
+    alert('آپ کا ایڈمن لاگ اِن موجود نہیں۔ دوبارہ لاگ اِن کریں۔');
+    return;
+  }
+
+  const { data, error } = await sb
+    .from('donations')
+    .insert({
+      name,
+      amount,
+      donation_date,
+      detail,
+      created_by: authData.user.id
+    })
+    .select()
+    .single();
+
+  if (error) {
+    alert('عطیہ محفوظ نہیں ہوا: ' + error.message);
+    return;
+  }
+
+  const a = read(K.d, []);
+  a.push({
+    id: data.id,
+    name: data.name,
+    amount: Number(data.amount),
+    date: data.donation_date,
+    detail: data.detail || ''
+  });
+  save(K.d, a);
+
+  await render();
+  alert('عطیہ کامیابی سے محفوظ ہوگیا۔');
+};$('addE').onclick=()=>add(K.e,['en','ea','ed','ep'],v=>{let amount=+val('ea');if(!val('en')||amount<=0||amount>totals().bal){alert('خرچ کی مد اور درست رقم درج کریں؛ باقی فنڈ سے زیادہ خرچ درج نہیں ہوسکتا۔');return null}return{name:val('en'),amount,date:val('ed')||today(),detail:val('ep')}});$('addM').onclick=()=>add(K.m,[],()=>{if(!val('mn')){alert('ممبر کا نام درج کریں۔');return null}return{name:val('mn'),phone:val('mp'),monthly:+val('ma')||0}});$('addH').onclick=()=>add(K.h,[],()=>{if(!val('hn')){alert('درخواست گزار کا نام درج کریں۔');return null}return{name:val('hn'),phone:val('hp'),type:$('ht').value,detail:val('hd')}});
 $('publish').onclick = async () => {
   let title = val('pt'),
       description = val('pd'),
