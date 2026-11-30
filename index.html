@@ -57,8 +57,46 @@ function renderList(id,arr,key,fields){
  :'<p class="empty">ابھی کوئی ریکارڈ موجود نہیں۔</p>';
 }
 
-function render(){
- let t=totals(),p=read(K.p,null);
+async function render(){
+ const {data: onlineProject,error: projectError}=await sb
+  .from('projects')
+  .select('id,title,description,goal,deadline,status,created_at')
+  .eq('status','published')
+  .order('created_at',{ascending:false})
+  .limit(1)
+  .maybeSingle();
+
+ let p=read(K.p,null);
+
+ if(!projectError){
+  if(onlineProject){
+   const {data: counts,error: countError}=await sb.rpc(
+    'get_project_vote_counts',
+    {p_project_id:onlineProject.id}
+   );
+
+   const old=p && String(p.id)===String(onlineProject.id)?p:null;
+   const voteCounts=counts?.[0];
+
+   p={
+    id:String(onlineProject.id),
+    title:onlineProject.title,
+    description:onlineProject.description,
+    goal:Number(onlineProject.goal),
+    deadline:onlineProject.deadline,
+    like:!countError&&voteCounts?Number(voteCounts.likes):Number(old?.like||0),
+    dislike:!countError&&voteCounts?Number(voteCounts.dislikes):Number(old?.dislike||0)
+   };
+
+   save(K.p,p);
+  }else{
+   localStorage.removeItem(K.p);
+   p=null;
+  }
+ }
+
+ let t=totals();
+
  $('sumIn').textContent=money(t.a);
  $('sumOut').textContent=money(t.b);
  $('sumBal').textContent=money(t.bal);
