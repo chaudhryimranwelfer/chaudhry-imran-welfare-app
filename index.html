@@ -154,7 +154,43 @@ function renderProject(p){
  $('like')?.addEventListener('click',()=>vote('like'));
  $('dislike')?.addEventListener('click',()=>vote('dislike'));
 }
-function vote(c){let p=read(K.p,null),v=read(K.v,{});if(!p||Date.now()>=new Date(p.deadline).getTime()||v[p.id])return alert('ووٹنگ بند ہے یا آپ پہلے ووٹ دے چکے ہیں۔');p[c]++;v[p.id]=c;save(K.p,p);save(K.v,v);render()}
+async function vote(c) {
+  const p = read(K.p, null);
+
+  if (!p || Date.now() >= new Date(p.deadline).getTime()) {
+    return alert('ووٹنگ بند ہو چکی ہے۔');
+  }
+
+  let voterId = localStorage.getItem('ciws_voter_id');
+
+  if (!voterId) {
+    voterId = crypto.randomUUID();
+    localStorage.setItem('ciws_voter_id', voterId);
+  }
+
+  const { data, error } = await sb.rpc('submit_project_vote', {
+    p_project_id: Number(p.id),
+    p_voter_id: voterId,
+    p_vote: c
+  });
+
+  if (error) {
+    alert('ووٹ محفوظ نہیں ہوا: ' + error.message);
+    return;
+  }
+
+  if (data !== true) {
+    alert('آپ اس منصوبے پر پہلے ووٹ دے چکے ہیں۔');
+    return;
+  }
+
+  const v = read(K.v, {});
+  v[p.id] = c;
+  save(K.v, v);
+
+  await render();
+  alert('آپ کا ووٹ کامیابی سے محفوظ ہوگیا۔');
+}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-del]');if(!b)return;if(!confirm('یہ ریکارڈ حذف کریں؟'))return;let a=read(b.dataset.del);a.splice(+b.dataset.i,1);save(b.dataset.del,a);render()});function add(key,vals,fn){let obj=fn(vals);if(!obj)return;let a=read(key);a.push(obj);save(key,a);render();alert('ریکارڈ محفوظ ہوگیا۔')}const val=id=>$(id).value.trim();$('addD').onclick=()=>add(K.d,['dn','da','dd','dp'],v=>{let amount=+val('da');if(!val('dn')||amount<=0){alert('نام اور درست رقم درج کریں۔');return null}return{name:val('dn'),amount,date:val('dd')||today(),detail:val('dp')}});$('addE').onclick=()=>add(K.e,['en','ea','ed','ep'],v=>{let amount=+val('ea');if(!val('en')||amount<=0||amount>totals().bal){alert('خرچ کی مد اور درست رقم درج کریں؛ باقی فنڈ سے زیادہ خرچ درج نہیں ہوسکتا۔');return null}return{name:val('en'),amount,date:val('ed')||today(),detail:val('ep')}});$('addM').onclick=()=>add(K.m,[],()=>{if(!val('mn')){alert('ممبر کا نام درج کریں۔');return null}return{name:val('mn'),phone:val('mp'),monthly:+val('ma')||0}});$('addH').onclick=()=>add(K.h,[],()=>{if(!val('hn')){alert('درخواست گزار کا نام درج کریں۔');return null}return{name:val('hn'),phone:val('hp'),type:$('ht').value,detail:val('hd')}});
 $('publish').onclick = async () => {
   let title = val('pt'),
