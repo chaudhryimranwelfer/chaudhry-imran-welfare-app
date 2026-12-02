@@ -276,7 +276,54 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-del]');if(!b
 
   await render();
   alert('عطیہ کامیابی سے محفوظ ہوگیا۔');
-};$('addE').onclick=()=>add(K.e,['en','ea','ed','ep'],v=>{let amount=+val('ea');if(!val('en')||amount<=0||amount>totals().bal){alert('خرچ کی مد اور درست رقم درج کریں؛ باقی فنڈ سے زیادہ خرچ درج نہیں ہوسکتا۔');return null}return{name:val('en'),amount,date:val('ed')||today(),detail:val('ep')}});$('addM').onclick=()=>add(K.m,[],()=>{if(!val('mn')){alert('ممبر کا نام درج کریں۔');return null}return{name:val('mn'),phone:val('mp'),monthly:+val('ma')||0}});$('addH').onclick=()=>add(K.h,[],()=>{if(!val('hn')){alert('درخواست گزار کا نام درج کریں۔');return null}return{name:val('hn'),phone:val('hp'),type:$('ht').value,detail:val('hd')}});
+};$('addE').onclick = async () => {
+  const name = val('en');
+  const amount = Number(val('ea'));
+  const expense_date = val('ed') || today();
+  const detail = val('ep');
+
+  if (!name || amount <= 0 || amount > totals().bal) {
+    alert('خرچ کی مد اور درست رقم درج کریں؛ باقی فنڈ سے زیادہ خرچ درج نہیں ہوسکتا۔');
+    return;
+  }
+
+  const { data: authData, error: authError } = await sb.auth.getUser();
+
+  if (authError || !authData.user) {
+    alert('آپ کا ایڈمن لاگ اِن موجود نہیں۔ دوبارہ لاگ اِن کریں۔');
+    return;
+  }
+
+  const { data, error } = await sb
+    .from('expenses')
+    .insert({
+      name,
+      amount,
+      expense_date,
+      detail,
+      created_by: authData.user.id
+    })
+    .select()
+    .single();
+
+  if (error) {
+    alert('خرچ محفوظ نہیں ہوا: ' + error.message);
+    return;
+  }
+
+  const a = read(K.e, []);
+  a.push({
+    id: data.id,
+    name: data.name,
+    amount: Number(data.amount),
+    date: data.expense_date,
+    detail: data.detail || ''
+  });
+
+  save(K.e, a);
+  await render();
+  alert('خرچ کامیابی سے محفوظ ہوگیا۔');
+};$('addM').onclick=()=>add(K.m,[],()=>{if(!val('mn')){alert('ممبر کا نام درج کریں۔');return null}return{name:val('mn'),phone:val('mp'),monthly:+val('ma')||0}});$('addH').onclick=()=>add(K.h,[],()=>{if(!val('hn')){alert('درخواست گزار کا نام درج کریں۔');return null}return{name:val('hn'),phone:val('hp'),type:$('ht').value,detail:val('hd')}});
 $('publish').onclick = async () => {
   let title = val('pt'),
       description = val('pd'),
