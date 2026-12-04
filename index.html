@@ -435,7 +435,9 @@ const adminLoginMsg = $('adminLoginMsg');
 if (adminToolsCard) adminToolsCard.style.display = 'none';
 
 let passwordRecoveryMode = false;
+ let isSuperAdmin = false;
  async function verifyAdmin(user) {
+  isSuperAdmin = false;
   const { data, error } = await sb
     .from('admin_users')
     .select('role')
@@ -449,6 +451,7 @@ let passwordRecoveryMode = false;
     await sb.auth.signOut();
     return;
   }
+isSuperAdmin = true;  
 if (passwordRecoveryMode) {
   adminToolsCard.style.display = 'none';
   adminLoginCard.style.display = 'block';
