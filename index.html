@@ -134,6 +134,20 @@ const localDonations=read(K.d,[]);
    detail:x.detail||''
   })));
  }
+const { data: onlineExpenses, error: expensesError } = await sb
+  .from('expenses')
+  .select('id,name,amount,expense_date,detail')
+  .order('expense_date', { ascending: false });
+
+if (!expensesError && onlineExpenses) {
+  save(K.e, onlineExpenses.map(x => ({
+    id: x.id,
+    name: x.name,
+    amount: Number(x.amount),
+    date: x.expense_date,
+    detail: x.detail || ''
+  })));
+} 
  let t=totals();
 
  $('sumIn').textContent=money(t.a);
