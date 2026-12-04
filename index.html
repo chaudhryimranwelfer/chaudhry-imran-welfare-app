@@ -244,7 +244,48 @@ async function vote(c) {
   await render();
   alert('آپ کا ووٹ کامیابی سے محفوظ ہوگیا۔');
 }
-document.addEventListener('click',e=>{let b=e.target.closest('[data-del]');if(!b)return;if(!confirm('یہ ریکارڈ حذف کریں؟'))return;let a=read(b.dataset.del);a.splice(+b.dataset.i,1);save(b.dataset.del,a);render()});function add(key,vals,fn){let obj=fn(vals);if(!obj)return;let a=read(key);a.push(obj);save(key,a);render();alert('ریکارڈ محفوظ ہوگیا۔')}const val=id=>$(id).value.trim();$('addD').onclick = async () => {
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-del]');
+  if (!b) return;
+
+  if (!isSuperAdmin) {
+    alert('صرف سپر ایڈمن ریکارڈ حذف کر سکتا ہے۔');
+    return;
+  }
+
+  if (!confirm('کیا آپ واقعی یہ ریکارڈ حذف کرنا چاہتے ہیں؟')) return;
+
+  const key = b.dataset.del;
+  const a = read(key, []);
+  const item = a[Number(b.dataset.i)];
+
+  if (!item || !item.id) {
+    alert('ریکارڈ کی شناخت نہیں ملی۔');
+    return;
+  }
+
+  let table = '';
+
+  if (key === K.d) table = 'donations';
+  else if (key === K.e) table = 'expenses';
+  else {
+    alert('اس حصے کا آن لائن حذف کرنے کا نظام ابھی تیار نہیں۔');
+    return;
+  }
+
+  const { error } = await sb
+    .from(table)
+    .delete()
+    .eq('id', item.id);
+
+  if (error) {
+    alert('ریکارڈ حذف نہیں ہوا: ' + error.message);
+    return;
+  }
+
+  await render();
+  alert('ریکارڈ کامیابی سے حذف ہوگیا۔');
+});function add(key,vals,fn){let obj=fn(vals);if(!obj)return;let a=read(key);a.push(obj);save(key,a);render();alert('ریکارڈ محفوظ ہوگیا۔')}const val=id=>$(id).value.trim();$('addD').onclick = async () => {
   const name = val('dn');
   const amount = Number(val('da'));
   const donation_date = val('dd') || today();
