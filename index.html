@@ -289,7 +289,81 @@ document.addEventListener('click', async e => {
 
   await render();
   alert('ریکارڈ کامیابی سے حذف ہوگیا۔');
-});function add(key,vals,fn){let obj=fn(vals);if(!obj)return;let a=read(key);a.push(obj);save(key,a);render();alert('ریکارڈ محفوظ ہوگیا۔')}const val=id=>$(id).value.trim();$('addD').onclick = async () => {
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-edit]');
+  if (!b) return;
+
+  if (!isSuperAdmin) {
+    alert('صرف سپر ایڈمن ریکارڈ میں ترمیم کر سکتا ہے۔');
+    return;
+  }
+
+  const key = b.dataset.edit;
+  const a = read(key, []);
+  const item = a[Number(b.dataset.i)];
+
+  if (!item || !item.id) {
+    alert('ریکارڈ کی شناخت نہیں ملی۔');
+    return;
+  }
+
+  let table = '';
+  let dateColumn = '';
+
+  if (key === K.d) {
+    table = 'donations';
+    dateColumn = 'donation_date';
+  } else if (key === K.e) {
+    table = 'expenses';
+    dateColumn = 'expense_date';
+  } else {
+    alert('اس حصے میں ترمیم دستیاب نہیں۔');
+    return;
+  }
+
+  const name = prompt('نام درج کریں:', item.name || '');
+  if (name === null) return;
+
+  const amountText = prompt('رقم درج کریں:', item.amount);
+  if (amountText === null) return;
+
+  const amount = Number(amountText);
+  if (!name.trim() || !Number.isFinite(amount) || amount <= 0) {
+    alert('نام اور درست رقم درج کریں۔');
+    return;
+  }
+
+  const date = prompt('تاریخ YYYY-MM-DD میں درج کریں:', item[dateColumn] || '');
+  if (date === null) return;
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    alert('تاریخ درست فارمیٹ میں درج کریں۔');
+    return;
+  }
+
+  const detail = prompt('تفصیل درج کریں:', item.detail || '');
+  if (detail === null) return;
+
+  const { error } = await sb
+    .from(table)
+    .update({
+      name: name.trim(),
+      amount,
+      [dateColumn]: date,
+      detail
+    })
+    .eq('id', item.id);
+
+  if (error) {
+    alert('ترمیم محفوظ نہیں ہوئی: ' + error.message);
+    return;
+  }
+
+  await render();
+  alert('ریکارڈ کامیابی سے تبدیل ہوگیا۔');
+}); 
+ function add(key,vals,fn){let obj=fn(vals);if(!obj)return;let a=read(key);a.push(obj);save(key,a);render();alert('ریکارڈ محفوظ ہوگیا۔')}const val=id=>$(id).value.trim();$('addD').onclick = async () => {
   const name = val('dn');
   const amount = Number(val('da'));
   const donation_date = val('dd') || today();
