@@ -14,9 +14,30 @@
 @media(max-width:600px){
 .brand strong{font-size:15px}
 }
+
+.donor-stat{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.donor-stat:hover,.donor-stat:focus{outline:2px solid var(--gold);outline-offset:2px;box-shadow:0 4px 14px #0002}
+.donor-modal{position:fixed;inset:0;z-index:9999;background:#0008;display:none;align-items:center;justify-content:center;padding:14px}
+.donor-modal.open{display:flex}
+.donor-modal-panel{background:#fff;width:min(620px,100%);max-height:85vh;overflow:auto;border-radius:15px;padding:16px;box-shadow:0 10px 35px #0005;direction:rtl}
+.donor-modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:10px}
+.donor-modal-head h2{margin:0;color:var(--g);font-size:19px}
+.donor-month{border:1px solid var(--line);border-radius:11px;padding:10px;margin:10px 0;background:#f8fbf8}
+.donor-month h3{margin:0 0 8px;color:var(--g);font-size:16px}
+.donor-row{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px dashed #dce7dd}
+.donor-row:last-child{border-bottom:0}
+.donor-total{font-weight:bold;color:var(--g);white-space:nowrap}
+@media(max-width:600px){.donor-modal-panel{padding:12px;max-height:88vh}.donor-row{font-size:14px}}
 </style></head><body>
 <header class="hero"><div class="hero-inner"><div class="logo"><img src="logo.jpeg" alt="چوہدری عمران شہید ویلفیئر سوسائٹی کا اصل لوگو"></div><div class="brand"><h1>چوہدری عمران شہید ویلفیئر سوسائٹی</h1><p>جلو موڑ</p><strong>انسانیت کی خدمت اولین عبادت</strong></div><div class="kicker">خدمتِ خلق • اعتماد • شفافیت</div></div></header>
-<main class="wrap"><section id="home" class="page active"><div class="welcome"><h2>السلام علیکم! خوش آمدید</h2><p>آپ کی امانت، مستحق لوگوں کی مدد کے لیے</p></div><div class="stats"><div class="stat"><span>کل جمع شدہ عطیات</span><b id="sumIn">0 روپے</b></div><div class="stat"><span>کل اخراجات</span><b id="sumOut">0 روپے</b></div><div class="stat"><span>باقی فنڈ</span><b id="sumBal">0 روپے</b></div><div class="stat"><span>کل عطیہ دہندگان</span><b id="sumDonors">0</b></div></div>
+<main class="wrap"><section id="home" class="page active"><div class="welcome"><h2>السلام علیکم! خوش آمدید</h2><p>آپ کی امانت، مستحق لوگوں کی مدد کے لیے</p></div><div class="stats"><div class="stat"><span>کل جمع شدہ عطیات</span><b id="sumIn">0 روپے</b></div><div class="stat"><span>کل اخراجات</span><b id="sumOut">0 روپے</b></div><div class="stat"><span>باقی فنڈ</span><b id="sumBal">0 روپے</b></div><div class="stat donor-stat" id="donorStat" role="button" tabindex="0" aria-label="عطیہ دہندگان کی ماہانہ فہرست کھولیں"><span>کل عطیہ دہندگان</span><b id="sumDonors">0</b><small class="muted">ماہانہ فہرست دیکھنے کے لیے دبائیں</small></div></div>
+<div id="donorModal" class="donor-modal" aria-hidden="true">
+ <div class="donor-modal-panel" role="dialog" aria-modal="true" aria-labelledby="donorModalTitle">
+  <div class="donor-modal-head"><h2 id="donorModalTitle">عطیہ دہندگان — ماہانہ فہرست</h2><button type="button" class="btn danger" id="closeDonorModal">بند کریں ✕</button></div>
+  <p class="small">ہر مہینے میں ہر عطیہ دہندہ کی اس مہینے کی کل رقم دکھائی گئی ہے۔ پرانا ریکارڈ محفوظ رہتا ہے۔</p>
+  <div id="donorHistoryList"></div>
+ </div>
+</div>
 <div class="nav" id="nav"><button data-page="home" class="active">🏠 مرکزی صفحہ</button><button data-page="donations">💚 عطیات</button><button data-page="expenses">🧾 اخراجات</button><button data-page="members">👥 مستقل ممبران</button><button data-page="help">🤝 مستحق افراد</button><button data-page="admin">🔐 انتظامیہ</button><button data-page="reports">📊 رپورٹس</button></div>
 <div class="card vote"><h3>🗳️ عوامی رائے شماری</h3><div id="publicVote" class="empty">ابھی کوئی منصوبہ شائع نہیں کیا گیا۔</div></div><div class="card target"><h3>منصوبے کا ہدف اور فنڈ کی صورتحال</h3><div class="target-grid"><div class="target-box">منصوبے کا ہدف<b id="goal">0 روپے</b></div><div class="target-box">جمع شدہ رقم<b id="raised">0 روپے</b></div><div class="target-box">باقی رقم<b id="left">0 روپے</b></div></div><div class="progress"><span id="bar"></span></div><p class="muted" id="pct">0٪ مکمل</p></div></section>
 <section id="donations" class="page"><div class="card"><h2>💚 نیا عطیہ درج کریں</h2><label>عطیہ دہندہ کا نام</label><input id="dn"><label>عطیہ کی رقم (روپے)</label><input id="da" type="number" min="1"><label>تاریخ</label><input id="dd" type="date"><label>تفصیل</label><input id="dp"><button class="btn gold" id="addD">عطیہ محفوظ کریں</button></div><div class="card"><h3>عطیات کی فہرست</h3><div id="donationList"></div></div></section>
@@ -65,6 +86,47 @@ function formatDate(value){
  const parts=String(value).slice(0,10).split('-');
  return parts.length===3?`${parts[2]}-${parts[1]}-${parts[0]}`:String(value);
 }
+function donationMonth(value){
+ const dateText=String(value||today()).slice(0,10);
+ return /^\d{4}-\d{2}-\d{2}$/.test(dateText)?dateText.slice(0,7):today().slice(0,7);
+}
+function renderDonorHistory(){
+ const donations=read(K.d,[]);
+ const months=new Map();
+ donations.forEach(item=>{
+  const month=donationMonth(item.date||item.donation_date);
+  const name=String(item.name||'').trim()||'نام درج نہیں';
+  if(!months.has(month))months.set(month,new Map());
+  const donors=months.get(month);
+  const key=name.toLocaleLowerCase();
+  const current=donors.get(key)||{name,total:0,count:0};
+  current.total+=Number(item.amount)||0;
+  current.count+=1;
+  donors.set(key,current);
+ });
+ const sortedMonths=[...months.keys()].sort((a,b)=>b.localeCompare(a));
+ $('donorHistoryList').innerHTML=sortedMonths.length?sortedMonths.map(month=>{
+  const [year,monthNo]=month.split('-').map(Number);
+  const title=new Date(year,monthNo-1,1).toLocaleDateString('ur-PK',{month:'long',year:'numeric'});
+  const donors=[...months.get(month).values()].sort((a,b)=>b.total-a.total);
+  const monthTotal=donors.reduce((sum,d)=>sum+d.total,0);
+  return `<section class="donor-month"><h3>${esc(title)} — مجموعی عطیات: ${money(monthTotal)}</h3>${donors.map(d=>`<div class="donor-row"><span>${esc(d.name)}${d.count>1?` <span class="muted">(${d.count} عطیات)</span>`:''}</span><span class="donor-total">${money(d.total)}</span></div>`).join('')}</section>`;
+ }).join(''):'<p class="empty">ابھی عطیات کا کوئی ریکارڈ موجود نہیں۔</p>';
+}
+function openDonorHistory(){
+ renderDonorHistory();
+ $('donorModal').classList.add('open');
+ $('donorModal').setAttribute('aria-hidden','false');
+}
+function closeDonorHistory(){
+ $('donorModal').classList.remove('open');
+ $('donorModal').setAttribute('aria-hidden','true');
+}
+$('donorStat').addEventListener('click',openDonorHistory);
+$('donorStat').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDonorHistory();}});
+$('closeDonorModal').addEventListener('click',closeDonorHistory);
+$('donorModal').addEventListener('click',e=>{if(e.target.id==='donorModal')closeDonorHistory();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDonorHistory();});
 function renderList(id,arr,key,fields){
  const canManage=!!isSuperAdmin;
  $(id).innerHTML=arr.length
