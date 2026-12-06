@@ -179,7 +179,7 @@ if(!expensesError && onlineExpenses){
  $('sumBal').textContent=money(t.bal);
  $('sumDonors').textContent=t.donors;
 
- renderList('donationList',read(K.d),K.d,['name','amount','date','detail']);
+ renderList('donationList',read(K.d),K.d,['name','amount']);
  renderList('expenseList',read(K.e),K.e,['name','amount','date','detail']);
  renderList('memberList',read(K.m),K.m,['name','phone','monthly']);
  renderList('helpList',read(K.h),K.h,['name','phone','type','detail']);
