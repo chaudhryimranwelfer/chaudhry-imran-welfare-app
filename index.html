@@ -42,8 +42,8 @@
 <div class="card vote"><h3>🗳️ عوامی رائے شماری</h3><div id="publicVote" class="empty">ابھی کوئی منصوبہ شائع نہیں کیا گیا۔</div></div><div class="card target"><h3>منصوبے کا ہدف اور فنڈ کی صورتحال</h3><div class="target-grid"><div class="target-box">منصوبے کا ہدف<b id="goal">0 روپے</b></div><div class="target-box">جمع شدہ رقم<b id="raised">0 روپے</b></div><div class="target-box">باقی رقم<b id="left">0 روپے</b></div></div><div class="progress"><span id="bar"></span></div><p class="muted" id="pct">0٪ مکمل</p></div></section>
 <section id="donations" class="page"><div class="card" id="donationsFormCard"><h2>💚 نیا عطیہ درج کریں</h2><label>عطیہ دہندہ کا نام</label><input id="dn"><label>عطیہ کی رقم (روپے)</label><input id="da" type="number" min="1"><label>تاریخ</label><input id="dd" type="date"><label>تفصیل</label><input id="dp"><button class="btn gold" id="addD">عطیہ محفوظ کریں</button></div><div class="card"><h3>عطیات کی فہرست</h3><div id="donationList"></div></div></section>
 <section id="expenses" class="page"><div class="card" id="expensesFormCard"><h2>🧾 نیا خرچ درج کریں</h2><label>خرچ کی مد</label><input id="en"><label>رقم (روپے)</label><input id="ea" type="number" min="1"><label>تاریخ</label><input id="ed" type="date"><label>تفصیل</label><input id="ep"><button class="btn gold" id="addE">خرچ محفوظ کریں</button></div><div class="card"><h3>اخراجات کی فہرست</h3><div id="expenseList"></div></div></section>
-<section id="members" class="page"><div class="card" id="membersFormCard"><h2>👥 مستقل ممبران</h2><label>ممبر کا نام</label><input id="mn"><label>موبائل نمبر</label><input id="mp"><label>ماہانہ تعاون (روپے)</label><input id="ma" type="number" min="0"><button class="btn gold" id="addM">ممبر محفوظ کریں</button></div><div class="card" id="membersListCard"><h3>ممبران کی فہرست</h3><div id="memberList"></div></div></section>
-<section id="help" class="page"><div class="card" id="helpFormCard"><h2>🤝 مستحق افراد</h2><label>درخواست گزار کا نام</label><input id="hn"><label>موبائل نمبر</label><input id="hp" required><label>مکمل پتہ</label><input id="ha" required><label>شناختی کارڈ نمبر</label><input id="hc" type="text" inputmode="numeric" dir="ltr" required placeholder="00000-0000000-0"><label>مدد کی نوعیت</label><select id="ht"><option>راشن</option><option>علاج</option><option>تعلیم</option><option>مالی امداد</option><option>دیگر</option></select><label>ضرورت کی تفصیل</label><textarea id="hd"></textarea><button class="btn gold" id="addH">ریکارڈ محفوظ کریں</button></div><div class="card" id="helpListCard"><h3>درخواستوں کی فہرست</h3><div id="helpList"></div></div></section>
+<section id="members" class="page"><div class="card" id="membersFormCard"><h2>👥 مستقل ممبران</h2><label>ممبر کا نام</label><input id="mn"><label>موبائل نمبر</label><input id="mp"><label>پتہ</label><input id="mad"><label>ماہانہ تعاون (روپے)</label><input id="ma" type="number" min="0"><button class="btn gold" id="addM">ممبر محفوظ کریں</button></div><div class="card" id="membersListCard"><h3>ممبران کی فہرست</h3><div id="memberList"></div></div></section>
+<section id="help" class="page"><div class="card" id="helpFormCard"><h2>🤝 مستحق افراد</h2><label>درخواست گزار کا نام</label><input id="hn"><label>موبائل نمبر</label><input id="hp" required><label>مکمل پتہ</label><input id="ha" required><label>شناختی دستاویز / شناختی کارڈ نمبر</label><input id="hc" type="text" dir="ltr" required><label>مدد کی نوعیت</label><select id="ht"><option>راشن</option><option>علاج</option><option>تعلیم</option><option>مالی امداد</option><option>دیگر</option></select><label>ضرورت کی تفصیل</label><textarea id="hd"></textarea><button class="btn gold" id="addH">ریکارڈ محفوظ کریں</button></div><div class="card" id="helpListCard"><h3>درخواستوں کی فہرست</h3><div id="helpList"></div></div></section>
 <section id="admin" class="page">
  <div class="card" id="adminLoginCard">
 <h2>🔐 انتظامیہ لاگ اِن</h2>
@@ -197,7 +197,7 @@ function renderList(id,arr,key,fields){
   ?arr.map((x,i)=>`<div class="item">
     <b>${esc(x[fields[0]])}</b>
     ${fields.slice(1).map(f=>`<p>${esc(f==='date'?formatDate(x[f]):(x[f]??''))}</p>`).join('')}
-    ${canManage?`<div class="row"><button class="btn soft" data-edit="${key}" data-i="${i}">ترمیم کریں</button>${key!==K.h?`<button class="btn danger" data-del="${key}" data-i="${i}">حذف کریں</button>`:''}</div>`:''}
+    ${canManage?`<div class="row"><button class="btn soft" data-edit="${key}" data-i="${i}">ترمیم کریں</button><button class="btn danger" data-del="${key}" data-i="${i}">حذف کریں</button></div>`:''}
    </div>`).join('')
   :'<p class="empty">ابھی کوئی ریکارڈ موجود نہیں۔</p>';
 }
@@ -299,27 +299,57 @@ if(!expensesError && onlineExpenses){
  ));
  save(K.e,[...synced,...unsynced]);
 }
+
  if(isSuperAdmin){
   const oldMembers=read(K.m,[]);
-  const {data:onlineMembers,error:membersError}=await sb.from('members').select('id,full_name,mobile,monthly_contribution,joined_date,status').order('joined_date',{ascending:false});
+  const {data:onlineMembers,error:membersError}=await sb.from('members').select('*').order('joined_date',{ascending:false});
   if(!membersError&&Array.isArray(onlineMembers)){
    for(const old of oldMembers.filter(x=>!x.id)){
     const exists=onlineMembers.some(x=>String(x.full_name||'').trim()===String(old.name||'').trim()&&String(x.mobile||'')===String(old.phone||''));
-    if(!exists){const {data:added,error:addError}=await sb.from('members').insert({full_name:old.name,mobile:old.phone||'',address:'',joined_date:today(),status:'active',monthly_contribution:Number(old.monthly)||0}).select().single();if(!addError&&added)onlineMembers.push(added);}
+    if(!exists){
+     const {data:added,error:addError}=await sb.from('members').insert({
+      full_name:old.name,mobile:old.phone||'',address:old.address||'',
+      joined_date:old.date||today(),status:old.status||'active',
+      monthly_contribution:Number(old.monthly)||0
+     }).select('*').single();
+     if(!addError&&added)onlineMembers.push(added);
+    }
    }
-   const syncedMemberRows=onlineMembers.map(x=>({id:x.id,name:x.full_name,phone:x.mobile,monthly:Number(x.monthly_contribution)||0,date:x.joined_date,status:x.status||''}));
+   const syncedMemberRows=onlineMembers.map(x=>({
+    id:x.id,name:x.full_name,phone:x.mobile,address:x.address||'',
+    monthly:Number(x.monthly_contribution)||0,date:x.joined_date,status:x.status||''
+   }));
    const unsyncedMemberRows=oldMembers.filter(old=>!old.id&&!onlineMembers.some(x=>String(x.full_name||'').trim()===String(old.name||'').trim()&&String(x.mobile||'')===String(old.phone||'')));
    save(K.m,[...syncedMemberRows,...unsyncedMemberRows]);
   }
+
   const oldApps=read(K.h,[]);
-  const {data:onlineApps,error:appsError}=await sb.from('applications').select('id,application_name,mobile,address,cnic,assistance_type,application_details,final_status,created_at').order('created_at',{ascending:false});
+  const {data:onlineApps,error:appsError}=await sb.from('applications').select('*').order('created_at',{ascending:false});
   if(!appsError&&Array.isArray(onlineApps)){
    for(const old of oldApps.filter(x=>!x.id)){
-    const exists=onlineApps.some(x=>String(x.application_name||'').trim()===String(old.name||'').trim()&&String(x.mobile||'')===String(old.phone||'')&&String(x.application_details||'')===String(old.detail||''));
-    if(!exists&&old.address&&old.cnic){const {data:added,error:addError}=await sb.from('applications').insert({application_name:old.name,mobile:old.phone||'',address:old.address,cnic:old.cnic,assistance_type:old.type||'دیگر',application_details:old.detail||'',verification_status:'pending',final_status:'pending',created_by:(await sb.auth.getUser()).data.user?.id}).select().single();if(!addError&&added)onlineApps.push(added);}
+    const exists=onlineApps.some(x=>String(x.application_name||'').trim()===String(old.name||'').trim()&&String(x.mobile||'')===String(old.phone||''));
+    if(!exists){
+     const notes=[old.type?`نوع مدد: ${old.type}`:'',old.detail?`تفصیل: ${old.detail}`:''].filter(Boolean).join('\n');
+     const {data:added,error:addError}=await sb.from('applications').insert({
+      application_name:old.name,mobile:old.phone||'',address:old.address||'',
+      document:old.cnic||'',notes,
+      created_by:(await sb.auth.getUser()).data.user?.id
+     }).select('*').single();
+     if(!addError&&added)onlineApps.push(added);
+    }
    }
-   const syncedAppRows=onlineApps.map(x=>({id:x.id,name:x.application_name,phone:x.mobile,address:x.address||'',cnic:x.cnic||'',type:x.assistance_type,detail:x.application_details,status:x.final_status||'زیرِ جائزہ'}));
-   const unsyncedAppRows=oldApps.filter(old=>!old.id&&!onlineApps.some(x=>String(x.application_name||'').trim()===String(old.name||'').trim()&&String(x.mobile||'')===String(old.phone||'')&&String(x.application_details||'')===String(old.detail||'')));
+   const syncedAppRows=onlineApps.map(x=>{
+    const notes=String(x.notes||'');
+    const typeMatch=notes.match(/نوع مدد:\s*([^\n]+)/);
+    const detailMatch=notes.match(/تفصیل:\s*([\s\S]*)/);
+    return {
+     id:x.id,name:x.application_name,phone:x.mobile,address:x.address||'',
+     cnic:x.document||'',type:typeMatch?typeMatch[1].trim():'دیگر',
+     detail:detailMatch?detailMatch[1].trim():notes,
+     status:x.verification===true?'تصدیق شدہ':x.verification===false?'زیرِ تصدیق':(x.verification||'زیرِ جائزہ')
+    };
+   });
+   const unsyncedAppRows=oldApps.filter(old=>!old.id&&!onlineApps.some(x=>String(x.application_name||'').trim()===String(old.name||'').trim()&&String(x.mobile||'')===String(old.phone||'')));
    save(K.h,[...syncedAppRows,...unsyncedAppRows]);
   }
  }
@@ -343,8 +373,8 @@ if(!expensesError && onlineExpenses){
 
  renderList('donationList',read(K.d),K.d,['name','amount']);
  renderList('expenseList',read(K.e),K.e,['name','amount','date','detail']);
- renderList('memberList',read(K.m),K.m,['name','phone','monthly']);
- renderList('helpList',read(K.h),K.h,['name','phone','address','type','detail','status']);
+ renderList('memberList',read(K.m),K.m,['name','phone','address','monthly','date']);
+ renderList('helpList',read(K.h),K.h,['name','phone','address','cnic','type','detail','status']);
 
  let goal=p?+p.goal:0,raised=t.a;
  let left=Math.max(0,goal-raised);
@@ -491,19 +521,22 @@ document.addEventListener('click', async e => {
    if(key===K.m){
     const name=prompt('ممبر کا نام',item.name||'');if(name===null)return;
     const phone=prompt('موبائل نمبر',item.phone||'');if(phone===null)return;
+    const address=prompt('پتہ',item.address||'');if(address===null)return;
     const monthlyText=prompt('ماہانہ تعاون (روپے)',String(item.monthly||0));if(monthlyText===null)return;const monthly=Number(monthlyText);if(!Number.isFinite(monthly)||monthly<0){alert('ماہانہ رقم درست درج کریں۔');return;}
-    if(item.id){const {error}=await sb.from('members').update({full_name:name.trim(),mobile:phone.trim(),monthly_contribution:monthly}).eq('id',item.id);if(error){alert('ممبر میں ترمیم نہیں ہوئی: '+error.message);return;}}
-    else{item.name=name.trim();item.phone=phone.trim();item.monthly=monthly;save(key,records);}
+    if(item.id){const {error}=await sb.from('members').update({full_name:name.trim(),mobile:phone.trim(),address:address.trim(),monthly_contribution:monthly}).eq('id',item.id);if(error){alert('ممبر میں ترمیم نہیں ہوئی: '+error.message);return;}}
+    else{Object.assign(item,{name:name.trim(),phone:phone.trim(),address:address.trim(),monthly});save(key,records);}
     await render();alert('ممبر کا ریکارڈ تبدیل ہوگیا۔');return;
    }
    if(key===K.h){
     const name=prompt('درخواست گزار کا نام',item.name||'');if(name===null)return;
     const phone=prompt('موبائل نمبر',item.phone||'');if(phone===null)return;
     const address=prompt('مکمل پتہ',item.address||'');if(address===null)return;
+    const document=prompt('شناختی دستاویز / شناختی کارڈ نمبر',item.cnic||'');if(document===null)return;
     const type=prompt('مدد کی نوعیت',item.type||'دیگر');if(type===null)return;
     const detail=prompt('ضرورت کی تفصیل',item.detail||'');if(detail===null)return;
-    if(item.id){const {error}=await sb.from('applications').update({application_name:name.trim(),mobile:phone.trim(),address:address.trim(),assistance_type:type.trim(),application_details:detail}).eq('id',item.id);if(error){alert('درخواست میں ترمیم نہیں ہوئی: '+error.message);return;}}
-    else{Object.assign(item,{name:name.trim(),phone:phone.trim(),address:address.trim(),type:type.trim(),detail});save(key,records);}
+    const notes=[`نوع مدد: ${type.trim()}`,`تفصیل: ${detail}`].join('\n');
+    if(item.id){const {error}=await sb.from('applications').update({application_name:name.trim(),mobile:phone.trim(),address:address.trim(),document:document.trim(),notes}).eq('id',item.id);if(error){alert('درخواست میں ترمیم نہیں ہوئی: '+error.message);return;}}
+    else{Object.assign(item,{name:name.trim(),phone:phone.trim(),address:address.trim(),cnic:document.trim(),type:type.trim(),detail});save(key,records);}
     await render();alert('درخواست کا ریکارڈ تبدیل ہوگیا۔');return;
    }
    if(key!==K.d && key!==K.e){alert('یہ ریکارڈ ترمیم کے لیے دستیاب نہیں۔');return;}
@@ -541,7 +574,8 @@ document.addEventListener('click', async e => {
    if(!item.id){a.splice(Number(b.dataset.i),1);save(key,a);}
    else{const {error}=await sb.from('members').delete().eq('id',item.id);if(error){alert('ممبر حذف نہیں ہوا: '+error.message);return;}}
  }else if(key===K.h){
-   alert('درخواست کا ریکارڈ محفوظ رکھنے کے لیے اسے حذف نہیں کیا جاتا۔ ضرورت ہو تو اس کی حیثیت تبدیل کریں۔');return;
+   if(!item.id){a.splice(Number(b.dataset.i),1);save(key,a);}
+   else{const {error}=await sb.from('applications').delete().eq('id',item.id);if(error){alert('درخواست حذف نہیں ہوئی: '+error.message);return;}}
  }else{
    a.splice(Number(b.dataset.i),1);save(key,a);
  }
@@ -643,22 +677,23 @@ document.addEventListener('click', async e => {
   alert('خرچ کامیابی سے محفوظ ہوگیا۔');
 };$('addM').onclick=async()=>{
  if(!requireSuperAdmin())return;
- const full_name=val('mn'),mobile=val('mp'),monthly_contribution=Number(val('ma'))||0;
+ const full_name=val('mn'),mobile=val('mp'),address=val('mad'),monthly_contribution=Number(val('ma'))||0;
  if(!full_name){alert('ممبر کا نام درج کریں۔');return;}
  const {data:userData}=await sb.auth.getUser();if(!userData?.user){alert('پہلے سپر ایڈمن لاگ اِن کریں۔');return;}
- const {data,error}=await sb.from('members').insert({full_name,mobile,address:'',joined_date:today(),status:'active',monthly_contribution}).select().single();
+ const {data,error}=await sb.from('members').insert({full_name,mobile,address,joined_date:today(),status:'active',monthly_contribution}).select('*').single();
  if(error){alert('ممبر محفوظ نہیں ہوا: '+error.message);return;}
- const rows=read(K.m,[]);rows.push({id:data.id,name:data.full_name,phone:data.mobile,monthly:Number(data.monthly_contribution)||0});save(K.m,rows);
- $('mn').value='';$('mp').value='';$('ma').value='';await render();alert('ممبر آن لائن محفوظ ہوگیا۔');
+ const rows=read(K.m,[]);rows.push({id:data.id,name:data.full_name,phone:data.mobile,address:data.address||'',monthly:Number(data.monthly_contribution)||0,date:data.joined_date,status:data.status||'active'});save(K.m,rows);
+ $('mn').value='';$('mp').value='';$('mad').value='';$('ma').value='';await render();alert('ممبر آن لائن محفوظ ہوگیا۔');
 };
 $('addH').onclick=async()=>{
  if(!requireSuperAdmin())return;
- const application_name=val('hn'),mobile=val('hp'),address=val('ha'),cnic=val('hc'),assistance_type=$('ht').value,application_details=val('hd');
- if(!application_name||!mobile||!address||!cnic){alert('نام، موبائل نمبر، مکمل پتہ اور شناختی کارڈ نمبر درج کریں۔');return;}
+ const application_name=val('hn'),mobile=val('hp'),address=val('ha'),document=val('hc'),type=$('ht').value,detail=val('hd');
+ if(!application_name||!mobile||!address||!document){alert('نام، موبائل نمبر، مکمل پتہ اور شناختی دستاویز درج کریں۔');return;}
  const {data:userData}=await sb.auth.getUser();if(!userData?.user){alert('پہلے سپر ایڈمن لاگ اِن کریں۔');return;}
- const {data,error}=await sb.from('applications').insert({application_name,mobile,address,cnic,assistance_type,application_details,verification_status:'pending',final_status:'pending',created_by:userData.user.id}).select().single();
+ const notes=[`نوع مدد: ${type}`,`تفصیل: ${detail}`].join('\n');
+ const {data,error}=await sb.from('applications').insert({application_name,mobile,address,document,notes,created_by:userData.user.id}).select('*').single();
  if(error){alert('درخواست محفوظ نہیں ہوئی: '+error.message+'۔ پرانا مقامی ریکارڈ محفوظ ہے۔');return;}
- const rows=read(K.h,[]);rows.push({id:data.id,name:data.application_name,phone:data.mobile,type:data.assistance_type,detail:data.application_details,status:data.final_status||'زیرِ جائزہ'});save(K.h,rows);
+ const rows=read(K.h,[]);rows.push({id:data.id,name:data.application_name,phone:data.mobile,address:data.address||'',cnic:data.document||'',type,detail,status:data.verification||'زیرِ جائزہ'});save(K.h,rows);
  $('hn').value='';$('hp').value='';$('ha').value='';$('hc').value='';$('hd').value='';await render();alert('درخواست آن لائن محفوظ ہوگئی۔');
 };
 $('publish').onclick = async () => {
@@ -807,7 +842,7 @@ $('restore').onchange=async e=>{
   const tableKeys={donations:'donations',expenses:'expenses',members:'members',applications:'applications',application_reviews:'application_reviews',projects:'projects',monthly_reports:'monthly_reports'};
   for(const [table,key] of Object.entries(tableKeys)){
    const rows=d.database[table];if(!Array.isArray(rows)||!rows.length)continue;
-   const {error}=await sb.from(table).upsert(rows,{onConflict:table==='monthly_reports'?'month_key':'id',ignoreDuplicates:true});if(error)throw new Error(table+': '+error.message);
+   const {error}=await sb.from(table).upsert(rows,{onConflict:'id',ignoreDuplicates:true});if(error)throw new Error(table+': '+error.message);
   }
   Object.entries(K).forEach(([a,k])=>{const value=d.local[a];if(a==='p'){if(value&&!read(k,null))save(k,value);}else if(Array.isArray(value)){const existing=read(k,[]);const merged=[...existing];for(const row of value){const id=row?.id;const duplicate=id?merged.some(x=>String(x.id)===String(id)):merged.some(x=>JSON.stringify(x)===JSON.stringify(row));if(!duplicate)merged.push(row);}save(k,merged);}});
   const {error:sequenceError}=await sb.rpc('sync_welfare_identity_sequences');if(sequenceError)console.warn('Identity sequence sync was not available:',sequenceError.message);
@@ -821,12 +856,28 @@ function monthBounds(month){const [y,m]=month.split('-').map(Number);const start
 async function loadMonthlyReports(){
  const box=$('monthlyReportList');if(!box)return;if(!isSuperAdmin){box.textContent='ماہانہ رپورٹس دیکھنے کے لیے سپر ایڈمن لاگ اِن کریں۔';return;}
  box.textContent='محفوظ رپورٹس لوڈ ہو رہی ہیں...';
- const {data,error}=await sb.from('monthly_reports').select('id,month_key,pdf_path,generated_at').order('month_key',{ascending:false});
+ const {data,error}=await sb.from('monthly_reports').select('id,month_key,report_data,pdf_path,generated_at,generated_by').order('month_key',{ascending:false});
  if(error){box.textContent='رپورٹس لوڈ نہیں ہوئیں: '+error.message+'۔ پہلے اپ گریڈ SQL چلائیں۔';return;}
  if(!data?.length){box.textContent='ابھی کوئی ماہانہ رپورٹ محفوظ نہیں۔';return;}
- box.innerHTML=data.map(r=>`<div class="item"><b>${esc(r.month_key)}</b><p>${esc(formatDate(String(r.generated_at||'').slice(0,10)))}</p><button type="button" class="btn soft" data-report-path="${esc(r.pdf_path||'')}">PDF کھولیں</button></div>`).join('');
+ box.innerHTML=data.map(r=>`<div class="item"><b>${esc(r.month_key)}</b><p>تیار کردہ تاریخ: ${esc(formatDate(String(r.generated_at||'').slice(0,10)))}</p><div class="row"><button type="button" class="btn soft" data-report-path="${esc(r.pdf_path||'')}">PDF کھولیں</button><button type="button" class="btn gold" data-report-edit="${esc(r.month_key)}">رپورٹ میں ترمیم / دوبارہ بنائیں</button></div></div>`).join('');
 }
-$('monthlyReportList').addEventListener('click',async e=>{const b=e.target.closest('[data-report-path]');if(!b)return;if(!requireSuperAdmin())return;const path=b.dataset.reportPath;if(!path)return alert('اس رپورٹ کی PDF فائل کا راستہ موجود نہیں۔');const {data,error}=await sb.storage.from('welfare-monthly-reports').createSignedUrl(path,300);if(error){alert('PDF نہیں کھل سکی: '+error.message);return;}window.open(data.signedUrl,'_blank','noopener');});
+$('monthlyReportList').addEventListener('click',async e=>{
+ const edit=e.target.closest('[data-report-edit]');
+ if(edit){
+  if(!requireSuperAdmin())return;
+  const month=edit.dataset.reportEdit;
+  if(!confirm(`${month} کی رپورٹ موجودہ آن لائن عطیات اور اخراجات سے دوبارہ تیار کرکے پرانی رپورٹ کی جگہ محفوظ کی جائے؟`))return;
+  $('reportMonth').value=month;
+  await generateMonthlyReport();
+  return;
+ }
+ const b=e.target.closest('[data-report-path]');if(!b)return;
+ if(!requireSuperAdmin())return;
+ const path=b.dataset.reportPath;if(!path)return alert('اس رپورٹ کی PDF فائل کا راستہ موجود نہیں۔');
+ const {data,error}=await sb.storage.from('welfare-monthly-report').createSignedUrl(path,300);
+ if(error){alert('PDF نہیں کھل سکی: '+error.message);return;}
+ window.open(data.signedUrl,'_blank','noopener');
+});
 async function fetchAllMonthlyRows(table,dateColumn,start,end){
  const all=[];let offset=0;const pageSize=1000;
  while(true){
@@ -853,13 +904,28 @@ async function generateMonthlyReport(){
   ]);
   if(me||he||ue||!userData?.user)throw new Error(me?.message||he?.message||ue?.message||'لاگ اِن درکار ہے۔');const sumD=donations.reduce((a,r)=>a+Number(r.amount||0),0),sumE=expenses.reduce((a,r)=>a+Number(r.amount||0),0);
   const donorCount=new Set(donations.map(r=>String(r.name||'').trim().toLowerCase()).filter(Boolean)).size;
-  const html=$('monthlyPdfCanvas');
-  html.innerHTML=`<div style="text-align:center;border-bottom:3px solid #d6b45d;padding-bottom:12px"><h1 style="color:#075b3b">چوہدری عمران شہید ویلفیئر سوسائٹی</h1><h2>ماہانہ مالیاتی رپورٹ — ${esc(month)}</h2><p>جلو موڑ | انسانیت کی خدمت اولین عبادت</p></div><h3>مالی خلاصہ</h3><p>کل عطیات: <b>${money(sumD)}</b></p><p>کل اخراجات: <b>${money(sumE)}</b></p><p>اس ماہ کا خالص اضافہ: <b>${money(sumD-sumE)}</b></p><p>عطیہ دہندگان: <b>${donorCount}</b></p><p>مستقل ممبران (موجودہ تعداد): <b>${memberCount||0}</b></p><p>درخواستیں (موجودہ تعداد): <b>${applicationCount||0}</b></p><h3>عطیات</h3>${donations.map(r=>`<p>${formatDate(r.donation_date)} — ${esc(r.name)} — ${money(r.amount)} ${esc(r.detail||'')}</p>`).join('')||'<p>اس ماہ کوئی عطیہ درج نہیں۔</p>'}<h3>اخراجات</h3>${expenses.map(r=>`<p>${formatDate(r.expense_date)} — ${esc(r.name)} — ${money(r.amount)} ${esc(r.detail||'')}</p>`).join('')||'<p>اس ماہ کوئی خرچ درج نہیں۔</p>'}<hr><p style="text-align:center">یہ رپورٹ آن لائن ریکارڈ کی بنیاد پر تیار کی گئی ہے۔</p>`;
-  const blob=await html2pdf().set({margin:8,filename:`welfare-monthly-report-${month}.pdf`,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(html).outputPdf('blob');
+  const pdfNode=$('monthlyPdfCanvas');
+  pdfNode.innerHTML=`<div style="text-align:center;border-bottom:3px solid #d6b45d;padding-bottom:12px"><h1 style="color:#075b3b">چوہدری عمران شہید ویلفیئر سوسائٹی</h1><h2>ماہانہ مالیاتی رپورٹ — ${esc(month)}</h2><p>جلو موڑ | انسانیت کی خدمت اولین عبادت</p></div><h3>مالی خلاصہ</h3><p>کل عطیات: <b>${money(sumD)}</b></p><p>کل اخراجات: <b>${money(sumE)}</b></p><p>اس ماہ کا خالص اضافہ: <b>${money(sumD-sumE)}</b></p><p>عطیہ دہندگان: <b>${donorCount}</b></p><p>مستقل ممبران (موجودہ تعداد): <b>${memberCount||0}</b></p><p>درخواستیں (موجودہ تعداد): <b>${applicationCount||0}</b></p><h3>عطیات کی تفصیل</h3><table style="width:100%;border-collapse:collapse"><thead><tr><th style="border:1px solid #aaa;padding:6px">تاریخ</th><th style="border:1px solid #aaa;padding:6px">نام</th><th style="border:1px solid #aaa;padding:6px">رقم</th><th style="border:1px solid #aaa;padding:6px">تفصیل</th></tr></thead><tbody>${donations.map(r=>`<tr><td style="border:1px solid #aaa;padding:6px">${formatDate(r.donation_date)}</td><td style="border:1px solid #aaa;padding:6px">${esc(r.name)}</td><td style="border:1px solid #aaa;padding:6px">${money(r.amount)}</td><td style="border:1px solid #aaa;padding:6px">${esc(r.detail||'')}</td></tr>`).join('')||'<tr><td colspan="4" style="padding:8px">اس ماہ کوئی عطیہ درج نہیں۔</td></tr>'}</tbody></table><h3>اخراجات کی تفصیل</h3><table style="width:100%;border-collapse:collapse"><thead><tr><th style="border:1px solid #aaa;padding:6px">تاریخ</th><th style="border:1px solid #aaa;padding:6px">مد</th><th style="border:1px solid #aaa;padding:6px">رقم</th><th style="border:1px solid #aaa;padding:6px">تفصیل</th></tr></thead><tbody>${expenses.map(r=>`<tr><td style="border:1px solid #aaa;padding:6px">${formatDate(r.expense_date)}</td><td style="border:1px solid #aaa;padding:6px">${esc(r.name)}</td><td style="border:1px solid #aaa;padding:6px">${money(r.amount)}</td><td style="border:1px solid #aaa;padding:6px">${esc(r.detail||'')}</td></tr>`).join('')||'<tr><td colspan="4" style="padding:8px">اس ماہ کوئی خرچ درج نہیں۔</td></tr>'}</tbody></table><hr><p style="text-align:center">یہ رپورٹ آن لائن ریکارڈ کی بنیاد پر تیار کی گئی ہے۔</p>`;
+  const oldStyle=pdfNode.getAttribute('style')||'';
+  pdfNode.style.cssText='position:relative;left:auto;top:auto;display:block;visibility:visible;opacity:1;width:794px;max-width:none;margin:12px auto;background:#fff;color:#173d2b;padding:28px;direction:rtl;font-family:Arial,sans-serif;z-index:1';
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  let blob;
+  try{
+   blob=await html2pdf().set({margin:8,filename:`welfare-monthly-report-${month}.pdf`,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:850,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(pdfNode).outputPdf('blob');
+  }finally{
+   pdfNode.setAttribute('style',oldStyle);
+  }
+  if(!(blob instanceof Blob)||blob.size<1500)throw new Error('PDF خالی یا نامکمل بنی ہے؛ اسے آرکائیو میں محفوظ نہیں کیا گیا۔');
   const path=`${month.slice(0,4)}/${month.slice(5,7)}/welfare-monthly-report-${month}.pdf`;
-  const {error:uploadError}=await sb.storage.from('welfare-monthly-reports').upload(path,blob,{contentType:'application/pdf',upsert:true});if(uploadError)throw uploadError;
+  const {error:uploadError}=await sb.storage.from('welfare-monthly-report').upload(path,blob,{contentType:'application/pdf',upsert:true});if(uploadError)throw uploadError;
   const report_data={month,donation_total:sumD,expense_total:sumE,net_total:sumD-sumE,donor_count:donorCount,member_count:memberCount||0,application_count:applicationCount||0,donations,expenses};
-  const {error:saveError}=await sb.from('monthly_reports').upsert({month_key:month,report_data,pdf_path:path,generated_by:userData.user.id,generated_at:new Date().toISOString()},{onConflict:'month_key'});if(saveError)throw saveError;
+  const reportRow={report_data,pdf_path:path,generated_by:userData.user.id,generated_at:new Date().toISOString()};
+  const {data:existingReport,error:findReportError}=await sb.from('monthly_reports').select('id').eq('month_key',month).limit(1).maybeSingle();
+  if(findReportError)throw findReportError;
+  const reportSave=existingReport?.id
+   ?await sb.from('monthly_reports').update(reportRow).eq('id',existingReport.id)
+   :await sb.from('monthly_reports').insert({month_key:month,...reportRow});
+  if(reportSave.error)throw reportSave.error;
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`welfare-monthly-report-${month}.pdf`;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
   await loadMonthlyReports();alert('ماہانہ PDF بن گئی، آن لائن آرکائیو میں محفوظ ہوگئی اور ڈاؤن لوڈ بھی شروع ہوگیا۔');
  }catch(err){alert('ماہانہ رپورٹ محفوظ نہیں ہوئی: '+(err?.message||String(err)));}
