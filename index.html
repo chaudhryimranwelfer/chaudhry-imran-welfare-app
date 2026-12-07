@@ -302,14 +302,14 @@ if(!expensesError && onlineExpenses){
 
  if(isSuperAdmin){
   const oldMembers=read(K.m,[]);
-  const {data:onlineMembers,error:membersError}=await sb.from('members').select('*').order('joined_date',{ascending:false});
+  const {data:onlineMembers,error:membersError}=await sb.from('members').select('*').order('join_date',{ascending:false});
   if(!membersError&&Array.isArray(onlineMembers)){
    for(const old of oldMembers.filter(x=>!x.id)){
     const exists=onlineMembers.some(x=>String(x.full_name||'').trim()===String(old.name||'').trim()&&String(x.mobile||'')===String(old.phone||''));
     if(!exists){
      const {data:added,error:addError}=await sb.from('members').insert({
       full_name:old.name,mobile:old.phone||'',address:old.address||'',
-      joined_date:old.date||today(),status:old.status||'active',
+     join_date:old.date||today(),status:old.status||'active',
       monthly_contribution:Number(old.monthly)||0
      }).select('*').single();
      if(!addError&&added)onlineMembers.push(added);
@@ -317,7 +317,7 @@ if(!expensesError && onlineExpenses){
    }
    const syncedMemberRows=onlineMembers.map(x=>({
     id:x.id,name:x.full_name,phone:x.mobile,address:x.address||'',
-    monthly:Number(x.monthly_contribution)||0,date:x.joined_date,status:x.status||''
+    monthly:Number(x.monthly_contribution)||0,date:x.join_date,status:x.status||''
    }));
    const unsyncedMemberRows=oldMembers.filter(old=>!old.id&&!onlineMembers.some(x=>String(x.full_name||'').trim()===String(old.name||'').trim()&&String(x.mobile||'')===String(old.phone||'')));
    save(K.m,[...syncedMemberRows,...unsyncedMemberRows]);
@@ -680,9 +680,9 @@ document.addEventListener('click', async e => {
  const full_name=val('mn'),mobile=val('mp'),address=val('mad'),monthly_contribution=Number(val('ma'))||0;
  if(!full_name){alert('ممبر کا نام درج کریں۔');return;}
  const {data:userData}=await sb.auth.getUser();if(!userData?.user){alert('پہلے سپر ایڈمن لاگ اِن کریں۔');return;}
- const {data,error}=await sb.from('members').insert({full_name,mobile,address,joined_date:today(),status:'active',monthly_contribution}).select('*').single();
+ const {data,error}=await sb.from('members').insert({full_name,mobile,address,join_date:today(),status:'active',monthly_contribution}).select('*').single();
  if(error){alert('ممبر محفوظ نہیں ہوا: '+error.message);return;}
- const rows=read(K.m,[]);rows.push({id:data.id,name:data.full_name,phone:data.mobile,address:data.address||'',monthly:Number(data.monthly_contribution)||0,date:data.joined_date,status:data.status||'active'});save(K.m,rows);
+ const rows=read(K.m,[]);rows.push({id:data.id,name:data.full_name,phone:data.mobile,address:data.address||'',monthly:Number(data.monthly_contribution)||0,date:data.join_date,status:data.status||'active'});save(K.m,rows);
  $('mn').value='';$('mp').value='';$('mad').value='';$('ma').value='';await render();alert('ممبر آن لائن محفوظ ہوگیا۔');
 };
 $('addH').onclick=async()=>{
