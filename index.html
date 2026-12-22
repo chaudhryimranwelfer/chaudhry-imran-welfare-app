@@ -376,15 +376,19 @@ if(!expensesError && onlineExpenses){
  renderList('memberList',read(K.m),K.m,['name','phone','address','monthly','date']);
  renderList('helpList',read(K.h),K.h,['name','phone','address','cnic','type','detail','status']);
 
- let goal=p?+p.goal:0,raised=t.a;
- let left=Math.max(0,goal-raised);
- let pct=goal?Math.min(100,Math.round(raised/goal*100)):0;
+let goal=p?Number(p.goal)||0:0;
+let raised=t.bal;
+let left=Math.max(0,goal-raised);
+let pct=goal>0?Math.min(100,Math.round(raised/goal*100)):0;
 
- $('goal').textContent=money(goal);
- $('raised').textContent=money(raised);
- $('left').textContent=money(left);
- $('bar').style.width=pct+'%';
- $('pct').textContent=pct+'٪ مکمل';
+const targetCard=document.querySelector('.card.target');
+if(targetCard)targetCard.classList.toggle('hidden',goal<=0);
+
+$('goal').textContent=money(goal);
+$('raised').textContent=money(raised);
+$('left').textContent=money(left);
+$('bar').style.width=pct+'%';
+$('pct').textContent=pct+'٪ مکمل';
 
  renderProject(p);
 
