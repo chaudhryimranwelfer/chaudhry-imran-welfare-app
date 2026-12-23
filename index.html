@@ -878,7 +878,7 @@ $('monthlyReportList').addEventListener('click',async e=>{
  const b=e.target.closest('[data-report-path]');if(!b)return;
  if(!requireSuperAdmin())return;
  const path=b.dataset.reportPath;if(!path)return alert('اس رپورٹ کی PDF فائل کا راستہ موجود نہیں۔');
- const {data,error}=await sb.storage.from('welfare-monthly-report').createSignedUrl(path,300);
+ const {data,error}=await sb.storage.from('welfare-monthly-reports').createSignedUrl(path,300);
  if(error){alert('PDF نہیں کھل سکی: '+error.message);return;}
  window.open(data.signedUrl,'_blank','noopener');
 });
@@ -921,7 +921,7 @@ async function generateMonthlyReport(){
   }
   if(!(blob instanceof Blob)||blob.size<1500)throw new Error('PDF خالی یا نامکمل بنی ہے؛ اسے آرکائیو میں محفوظ نہیں کیا گیا۔');
   const path=`${month.slice(0,4)}/${month.slice(5,7)}/welfare-monthly-report-${month}.pdf`;
-  const {error:uploadError}=await sb.storage.from('welfare-monthly-report').upload(path,blob,{contentType:'application/pdf',upsert:true});if(uploadError)throw uploadError;
+  const {error:uploadError}=await sb.storage.from('welfare-monthly-reports').upload(path,blob,{contentType:'application/pdf',upsert:true});if(uploadError)throw uploadError;
   const report_data={month,donation_total:sumD,expense_total:sumE,net_total:sumD-sumE,donor_count:donorCount,member_count:memberCount||0,application_count:applicationCount||0,donations,expenses};
   const reportRow={report_data,pdf_path:path,generated_by:userData.user.id,generated_at:new Date().toISOString()};
   const {data:existingReport,error:findReportError}=await sb.from('monthly_reports').select('id').eq('month_key',month).limit(1).maybeSingle();
